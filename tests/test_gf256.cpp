@@ -11,6 +11,16 @@ int main() {
         for (int b = 0; b < 256; b++)
             CHECK(gf_mul(a, b) == gf_mul_slow(a, b));
 
+    bool goruldu[256] = {};
+    for (int i = 0; i < 255; i++)
+        goruldu[tablo.exp[i]] = true;
+
+    int say = 0;
+    for (int v = 1; v < 256; v++)
+        if (goruldu[v])
+            say++;
+    CHECK(say == 255);
+
     CHECK_THROWS(gf_div(1, 0), std::invalid_argument);
     std::puts("test_gf256: tamam");
 }
