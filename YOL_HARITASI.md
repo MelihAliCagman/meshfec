@@ -8,6 +8,6 @@
 | 4 | Galois alanı GF(256) | `include/meshfec/gf256.hpp`, `tests/test_gf256.cpp` | [x] |
 | 5 | Reed-Solomon: birden çok kaybı kurtar | `include/meshfec/rs_erasure.hpp`, `tests/test_rs.cpp` | [x] |
 | 6 | Paket formatı ve CRC | `include/meshfec/crc32.hpp`, `include/meshfec/packet.hpp`, `tests/test_packet.cpp` | [x] |
-| 7 | Kare kodlayıcı ve birleştirici | `include/meshfec/frame_codec.hpp`, `tests/test_codec.cpp` | [ ] |
+| 7 | Kare kodlayıcı ve birleştirici | `include/meshfec/frame_codec.hpp`, `tests/test_codec.cpp` | [x] |
 | 8 | Burst kayıp kanalı, deney, grafik | `channel.hpp` (genişlet), `tests/test_channel.cpp`, `apps/sim_link.cpp` | [ ] |
 | 9+ | Çok düğümlü ağ ve yönlendirme (AODV) | (sonra eklenecek) | [ ] |
