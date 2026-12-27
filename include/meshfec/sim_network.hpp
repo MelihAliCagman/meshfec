@@ -10,6 +10,7 @@
 //   ag.send(0, 1, {1, 2, 3});
 //   ag.run(100);
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -52,6 +53,19 @@ public:
         komsu_[a].push_back(b);
         komsu_[b].push_back(a);
     }
+
+    // Baglantiyi (iki yon) kopar. Yoldaki mesajlar yine de teslim edilir.
+    void disconnect(NodeId a, NodeId b) {
+        if (!linked(a, b)) throw std::invalid_argument("baglanti yok");
+        kanallar_.erase({a, b});
+        kanallar_.erase({b, a});
+        auto sil = [](std::vector<NodeId>& v, NodeId x) { v.erase(std::find(v.begin(), v.end(), x)); };
+        sil(komsu_[a], b);
+        sil(komsu_[b], a);
+    }
+
+    // Teslim bekleyen mesaj yoksa true.
+    bool bos() const { return kuyruk_.empty(); }
 
     void set_handler(NodeId d, Handler h) { handler_.at(d) = std::move(h); }
 
