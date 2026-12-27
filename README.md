@@ -1,48 +1,64 @@
 # meshfec
 
-Taktik mesh ağlar için kayba dayanıklı veri/video iletimi. UDP üzerinde ileri hata düzeltme
-(Reed-Solomon FEC), kayıplı kanal simülasyonu ve ileride ad-hoc yönlendirme. C++17, harici
-bağımlılık yok.
+Zayıf ve kayıplı ağlarda veriyi (örneğin canlı video) **eksiksiz ulaştırmak** için yazılmış küçük bir C++ projesi.
 
-> Geliştirme sürüyor. Adım adım ilerliyoruz, güncel durum için [YOL_HARITASI.md](YOL_HARITASI.md).
+## Sorun nedir?
 
-## Problem
+Veri ağda küçük paketler halinde gider ve bazı paketler yolda kaybolur. Bir video karesi 20 paketten oluşuyorsa, **tek bir paket bile eksikse kare bozulur**.
 
-Bir video karesi onlarca UDP paketine bölünür ve ancak **hepsi** ulaşırsa çözülebilir. Küçük
-kayıplar bile kareleri öldürür:
+Kayıp küçük görünse de etkisi büyüktür:
 
-| Paket kaybı | 25 paketlik karenin ulaşma oranı |
-|-------------|----------------------------------|
-| %1          | %78                              |
-| %5          | %28                              |
-| %10         | %7                               |
+| Her pakette kayıp ihtimali | 20 paketlik karenin eksiksiz ulaşma şansı |
+|----------------------------|-------------------------------------------|
+| %2                         | yaklaşık %67                              |
+| %5                         | yaklaşık %36                              |
 
-TCP yeniden gönderim yüzünden gecikmeyi artırır. Çözüm: `k` veri paketine `m` yedek paket eklemek.
-Reed-Solomon ile alınan `k+m` paketin **herhangi** `k` tanesi kareyi geri kurmaya yeter.
+Paketler birkaç cihaz üzerinden atlayarak gidiyorsa (mesh ağ) durum daha da kötüdür, çünkü her adımda yeni kayıp olur.
 
-```
-kare -> k veri paketi -> [FEC kodla] -> k+m paket -> [kayıplı kanal] -> [FEC çöz] -> kare
-```
+## Çözüm
 
-## Derleme
+Gönderirken verinin yanına **yedek paketler** ekliyoruz. Alıcı, paketlerin bir kısmı kaybolsa bile yedeklerden eksik olanları hesaplayıp kareyi tamamlıyor. Kaybolan paketi tekrar istemeye gerek kalmıyor, bu yüzden gecikme de olmuyor.
+
+Bu yönteme **ileri hata düzeltme (FEC)** denir. Projede kullanılan türü Reed-Solomon'dır: 20 veri paketine 8 yedek eklenirse, gelen 28 paketin **herhangi 20'si** kareyi kurmaya yeter.
+
+## Sonuç
+
+Bir karenin 6 cihaz atlayarak ulaşması simüle edildi. Her adımda paketlerin %2'si kayboluyor. 1000 kare gönderildi:
+
+| Yedek paket | Eksiksiz ulaşan kare |
+|-------------|----------------------|
+| Yok         | %9                   |
+| 4           | %87                  |
+| 8           | %99.9                |
+
+Yani **8 yedek paketle (%40 fazladan veri) neredeyse hiç kare kaybolmuyor.**
+
+Kayıplar art arda geldiğinde (sinyal bir süre tamamen kesildiğinde) yedekler daha az işe yarıyor. Bu durumda daha çok yedek gerekiyor.
+
+## Projede neler var?
+
+- Kayıplı ağı taklit eden bir simülasyon
+- Yedek paket üretip eksik veriyi geri kuran Reed-Solomon kodu
+- Veriyi paketlere bölen, bozuk paketi CRC ile yakalayan ve kareyi yeniden birleştiren kod
+- Cihazlar arasında en kısa yolu bulan ve yol koparsa yenisini arayan yönlendirme (AODV)
+
+İlerleme ve adımların listesi için [YOL_HARITASI.md](YOL_HARITASI.md) dosyasına bakabilirsin.
+
+## Çalıştırma
 
 ```bash
 cmake -S . -B build
 cmake --build build -j
-ctest --test-dir build --output-on-failure
+ctest --test-dir build --output-on-failure   # testler
+./build/sim_mesh                             # yukarıdaki deney
 ```
 
-Her `apps/*.cpp` ve `tests/test_*.cpp` ayrı bir program olur, boş dosyalar atlanır.
-
-## Yapı
+## Klasörler
 
 ```
-apps/               çalıştırılabilir programlar
-include/meshfec/    header-only kütüphane
+apps/               çalıştırılabilir programlar (deneyler)
+include/meshfec/    kütüphane kodu
 tests/              testler
-YOL_HARITASI.md     adımlar ve ilerleme
 ```
 
-## Not
-
-Bu bir öğrenme projesidir: kod, her adımda kavram öğrenilerek elle yazılıyor.
+Bu bir öğrenme projesidir: kod, her adımda kavram öğrenilerek yazılıyor.
