@@ -12,4 +12,4 @@
 | 8 | Burst kayıp kanalı, deney, grafik | `channel.hpp` (genişlet), `tests/test_channel.cpp`, `apps/sim_link.cpp` | [x] |
 | 9a | Simüle mesh ağ: düğümler, komşuluk, bağlantı başına burst kanal | `include/meshfec/sim_network.hpp`, `tests/test_sim_network.cpp` | [x] |
 | 9b | AODV yönlendirme: RREQ / RREP / RERR | `include/meshfec/aodv.hpp`, `tests/test_aodv.cpp` | [x] |
-| 9c | FEC'li uçtan uca iletim (çok sıçrama) ve deney | `apps/sim_mesh.cpp` | [ ] |
+| 9c | FEC'li uçtan uca iletim (çok sıçrama) ve deney | `apps/sim_mesh.cpp` | [x] |
